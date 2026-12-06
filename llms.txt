@@ -1,0 +1,14 @@
+# model-router
+
+> . Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+
+## Crates
+
+- [model-router](https://docs.rs/model-router): v?, 
+
+## Docs
+
+- [model-router site](https://model-router.wyattau.com/)
+- [Source](https://github.com/WyattAu/model-router)
+- [Wyatt's Notes hub](https://wyattsnotes.wyattau.com/)
+- [Estate tools](https://tools.wyattau.com/)
