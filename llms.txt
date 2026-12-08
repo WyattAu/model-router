@@ -1,10 +1,10 @@
 # model-router
 
-> . Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+> Cost-aware LLM routing core: per-model pricing, USD budget tracking, task-class routing with fallback chains. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
 
 ## Crates
 
-- [model-router](https://docs.rs/model-router): v?, 
+- [model-router](https://docs.rs/model-router): v1.0.0, Cost-aware LLM routing core: per-model pricing, USD budget tracking, task-class routing with fallback chains
 
 ## Docs
 
