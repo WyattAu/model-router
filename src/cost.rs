@@ -228,3 +228,62 @@ impl CostTracker {
         }
     }
 }
+
+/// ADR-0038 lane A edge (feature `llm-kit`): record usage carried by a
+/// normalized [`llm_kit::Usage`] event, so `model-router` budgets and
+/// llm-kit's accounting share one ledger instead of parallel-counting.
+///
+/// Token counts are u64 in llm-kit and usize here; the conversion
+/// saturates at `usize::MAX` rather than wrapping (a clamp errs high
+/// on budget enforcement, which is the safe direction).
+#[cfg(feature = "llm-kit")]
+impl CostTracker {
+    /// Record one completion's usage from an llm-kit event stream.
+    ///
+    /// # Errors
+    /// [`RouterError::BudgetExceeded`] when the recorded delta would
+    /// push the tracker over its budget limit.
+    pub fn record_llm_usage(
+        &self,
+        model: &str,
+        usage: &llm_kit::Usage,
+        pricing: &ModelPricing,
+    ) -> Result<(), RouterError> {
+        self.record(
+            model,
+            usize::try_from(usage.input_tokens).unwrap_or(usize::MAX),
+            usize::try_from(usage.output_tokens).unwrap_or(usize::MAX),
+            pricing,
+        )
+    }
+}
+
+#[cfg(all(test, feature = "llm-kit"))]
+mod llm_usage_tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+    use super::*;
+    use llm_kit::Usage;
+
+    /// The llm-kit edge records exactly what the token path records:
+    /// one ledger, two doors.
+    #[test]
+    fn record_llm_usage_matches_record() {
+        let pricing = ModelPricing::new(1.0, 2.0);
+        let a = CostTracker::new(Some(100.0));
+        let b = CostTracker::new(Some(100.0));
+        a.record("m", 1_000, 500, &pricing).unwrap();
+        b.record_llm_usage(
+            "m",
+            &Usage {
+                input_tokens: 1_000,
+                output_tokens: 500,
+            },
+            &pricing,
+        )
+        .unwrap();
+        assert_eq!(a.total_usd(), b.total_usd());
+        assert_eq!(a.total_input_tokens(), b.total_input_tokens());
+        assert_eq!(a.total_output_tokens(), b.total_output_tokens());
+    }
+}

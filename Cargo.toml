@@ -17,6 +17,8 @@ exclude = ["/target"]
 [features]
 default = []
 serde = ["dep:serde"]
+# llm-kit — consume normalized usage events (ADR-0038 lane A edge).
+llm-kit = ["dep:llm-kit"]
 # JSON loading for price-table refresh (`PricingTable::from_json` /
 # `PricingTable::to_json`). Implies `serde`.
 json = ["dep:serde_json", "serde"]
@@ -27,6 +29,7 @@ genai = ["dep:genai"]
 
 [dependencies]
 thiserror = "2.0"
+llm-kit = { version = "0.1", optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
 genai = { version = "0.7.0-beta", optional = true, default-features = false }
